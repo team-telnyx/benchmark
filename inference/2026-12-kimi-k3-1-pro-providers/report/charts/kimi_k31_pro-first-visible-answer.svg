@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680">
+<rect width="100%" height="100%" fill="#050505"/>
+<style>text{font-family:Arial,sans-serif;fill:#fefdf5}.muted{fill:#aaa9a3}.label{font-size:25px}.value{font-size:24px;font-weight:700}</style>
+<text x="70" y="75" font-size="44" font-weight="700">Time to first visible answer: kimi_k31_pro</text>
+<text x="70" y="118" class="muted" font-size="22">Median of profile-level p50 TTFA values | seconds, lower is better</text>
+<text x="70" y="218" class="label">Telnyx</text>
+<rect x="300" y="190" width="256.6" height="42" rx="4" fill="#00e3aa"/>
+<text x="576.6" y="220" class="value">10.72s</text>
+<text x="70" y="323" class="label">Baseten</text>
+<rect x="300" y="295" width="334.4" height="42" rx="4" fill="#777773"/>
+<text x="654.4" y="325" class="value">13.97s</text>
+<text x="70" y="428" class="label">Together</text>
+<rect x="300" y="400" width="880.7" height="42" rx="4" fill="#777773"/>
+<text x="1200.7" y="430" class="value">36.78s</text>
+<text x="70" y="533" class="label">Fireworks</text>
+<rect x="300" y="505" width="900.0" height="42" rx="4" fill="#777773"/>
+<text x="1220.0" y="535" class="value">37.58s</text>
+</svg>

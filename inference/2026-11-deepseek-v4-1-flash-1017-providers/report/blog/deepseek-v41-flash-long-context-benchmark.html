@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DeepSeek V4.1 Flash benchmark: 100K token rate</title>
+  <meta name="description" content="Long-context requests can finish without an answer. See our DeepSeek V4.1 Flash benchmark: Telnyx's completion-token rate, reliability, and tradeoffs.">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; padding: 3rem 1.25rem 6rem; max-width: 820px; background: #fff; color: #171a19; font: 17px/1.72 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: 0; }
+    h1 { font-size: 2.65rem; margin: 0 0 2rem; }
+    h2 { font-size: 1.65rem; margin-top: 3rem; }
+    h3 { font-size: 1.2rem; margin-top: 2.5rem; }
+    p { margin: 1.1rem 0; }
+    a { color: #087f65; text-underline-offset: 0.15em; }
+    img { display: block; width: 100%; height: auto; margin: 2rem 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 1.5rem 0; }
+    th, td { padding: .7rem .45rem; border-bottom: 1px solid #d8ddda; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: right; }
+    code { background: #eef4f1; padding: .1em .25em; font-size: .92em; }
+    @media (max-width: 580px) { body { font-size: 16px; padding-top: 1.5rem; } h1 { font-size: 2rem; } h2 { font-size: 1.45rem; } table { font-size: .9rem; } }
+  </style>
+</head>
+<body>
+<h1 id="deepseek-v4.1-flash-benchmark-100k-token-rate">DeepSeek V4.1
+Flash benchmark: 100K token rate</h1>
+<p>Long-context inference has two separate performance questions:
+<strong>does the request complete reliably, and how quickly does the
+model process completion tokens after its first activity?</strong> Those
+questions matter for document analysis, research agents, codebase
+assistants, and other applications that repeatedly send tens of
+thousands of tokens to a model. A fast stream that never reaches an
+answer is still a frustrating user experience.</p>
+<p>We tested the DeepSeek V4.1 Flash 1017 offering through Telnyx,
+Fireworks, Together AI, and Baseten using the same runner and fresh
+variants of the same Moby-Dick-derived workloads. Across the complete
+240-request matrix, Telnyx returned successful HTTP responses for all 60
+planned requests, tying Fireworks for the highest request reliability.
+On the largest generation workload, approximately 100K input tokens with
+1K requested output tokens, Telnyx had the highest median
+<strong>effective completion-token rate: 215.2 tokens per
+second</strong> among requests that reached a visible answer. This rate
+includes reasoning tokens, not just visible answer text.</p>
+<p>That is the useful result, but not the whole result. Fireworks and
+Together generally began responding sooner. Provider-default reasoning
+behavior also meant that some successful requests used their completion
+allowance before producing visible answer text. We therefore report
+request reliability, visible-answer completion, responsiveness, and
+token rate separately rather than collapsing them into one winner.</p>
+<h2 id="deepseek-v41-flash-benchmark-results">DeepSeek V4.1 Flash benchmark results</h2>
+<h3
+id="telnyx-returned-a-successful-http-response-for-every-request">Telnyx
+returned a successful HTTP response for every request</h3>
+<figure>
+<img src="images/Claude-deepseek-v41-flash-http-reliability.png"
+alt="DeepSeek-V4.1-Flash-request-reliability" />
+<figcaption
+aria-hidden="true">DeepSeek-V4.1-Flash-request-reliability</figcaption>
+</figure>
+<p>Telnyx and Fireworks each returned 60 successful HTTP responses from
+60 measured requests. Together returned 59 of 60; its one failure was a
+provider-reported credit-limit response. Baseten returned 42 of 60
+because 18 requests in the 100K profiles received rate-limit
+responses.</p>
+<p>This is an endpoint reliability result, not a claim that every
+successful response contained a visible answer. Reasoning-capable
+endpoints can return a successful stream while spending the full output
+allowance on reasoning. We track that separately below.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th style="text-align: right;">HTTP successes</th>
+<th style="text-align: right;">Visible answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Telnyx</strong></td>
+<td style="text-align: right;"><strong>60/60</strong>*</td>
+<td style="text-align: right;">26/60</td>
+</tr>
+<tr>
+<td>Fireworks</td>
+<td style="text-align: right;">60/60*</td>
+<td style="text-align: right;">32/60</td>
+</tr>
+<tr>
+<td>Together AI</td>
+<td style="text-align: right;">59/60</td>
+<td style="text-align: right;">20/60</td>
+</tr>
+<tr>
+<td>Baseten</td>
+<td style="text-align: right;">42/60</td>
+<td style="text-align: right;">42/60</td>
+</tr>
+</tbody>
+</table>
+<p>* Best result, tied.</p>
+<h3
+id="telnyx-led-the-completion-token-rate-in-the-largest-workload">Telnyx
+led the completion-token rate in the largest workload</h3>
+<figure>
+<img
+src="images/deepseek-v41-flash-100k-completion-token-rate-labeled.png"
+alt="DeepSeek-V4.1-Flash-completion-token-rate" />
+<figcaption
+aria-hidden="true">DeepSeek-V4.1-Flash-completion-token-rate</figcaption>
+</figure>
+<p>For the 100K-input/1K-output profile, Telnyx processed reported
+completion tokens at a median <strong>215.2 tok/s</strong> from first
+model activity to stream end. That was:</p>
+<ul>
+<li>28.2% faster than Fireworks at 167.8 tok/s</li>
+<li>32.7% faster than Together AI at 162.2 tok/s</li>
+<li>60.5% faster than Baseten at 134.0 tok/s</li>
+</ul>
+<p>These figures only include successful requests that reached visible
+answer content, so the sample counts matter: Telnyx had eight such
+responses, Fireworks ten, Together two, and Baseten one. Baseten’s 100K
+rate limit and Together’s low visible-answer count make their rate
+estimates less representative than the Telnyx and Fireworks medians.
+<strong>This is not visible-answer typing speed</strong>: reported
+completion tokens can include reasoning, and the denominator starts at
+first model activity.</p>
+<h2 id="faster-generation-did-not-mean-the-fastest-first-answer">Faster
+generation did not mean the fastest first answer</h2>
+<p>Effective completion-token rate is different from the time a user
+waits before seeing the answer and from the time required to finish the
+entire response.</p>
+<p>For the same 100K-input/1K-output workload, Fireworks and Together
+started visible answers sooner and completed them sooner in this
+sample:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th style="text-align: right;">Median first activity</th>
+<th style="text-align: right;">Median visible answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telnyx</td>
+<td style="text-align: right;">5.00s</td>
+<td style="text-align: right;">8.02s</td>
+</tr>
+<tr>
+<td>Fireworks</td>
+<td style="text-align: right;">1.97s</td>
+<td style="text-align: right;"><strong>4.35s</strong>*</td>
+</tr>
+<tr>
+<td>Together AI</td>
+<td style="text-align: right;"><strong>1.49s</strong>*</td>
+<td style="text-align: right;">5.00s</td>
+</tr>
+<tr>
+<td>Baseten</td>
+<td style="text-align: right;">1.74s</td>
+<td style="text-align: right;">7.95s</td>
+</tr>
+</tbody>
+</table>
+<p>* Best observed median in that column. First-answer medians use only
+requests with visible answers: Telnyx 8, Fireworks 10, Together 2,
+Baseten 1. Completed-response medians were 12.33s, 9.02s, 8.82s, and
+10.69s, respectively, in the same provider order. The two smallest
+samples are too thin for a stable latency ranking.</p>
+<p>The practical interpretation is specific: <strong>Telnyx’s strongest
+showing was HTTP request handling and effective long-context
+completion-token rate, not minimum time to first answer.</strong> An
+interactive chat application may prioritize first-answer latency. A
+long-form generation or document-processing system may place more weight
+on answer completion and token processing, but should not ignore the
+26/60 Telnyx visible-answer count across the full test.</p>
+<h2 id="why-visible-answer-completion-varied">Why visible-answer
+completion varied</h2>
+<p>We did not set an explicit <code>reasoning_effort</code> value
+because the four endpoints did not expose a verified, identical setting
+for this run. Each endpoint therefore used its provider default. The
+requested completion cap included both reasoning and answer tokens.</p>
+<p>That distinction affected the results. Some HTTP-successful responses
+consumed the 120-token or 1,200-token allowance in reasoning before
+producing visible content. Those rows remain successful for request
+reliability and TTFT, but they are excluded from TTFA,
+completed-response latency, and output-speed calculations because no
+visible answer was available to measure.</p>
+<p>This is why the article does not present a universal provider
+ranking. It also points to an important deployment lesson: when
+benchmarking reasoning models, control the reasoning configuration where
+providers allow it, reserve enough output budget for both reasoning and
+answer content, and report answer completion separately from HTTP
+success.</p>
+<h2 id="benchmark-methodology">Benchmark methodology</h2>
+<p>We ran all traffic from the same <a
+href="https://telnyx.com/products/stateful-actors">Stateful Actor</a> so
+every provider shared a common request origin. The actor maintained no
+hidden model memory; each request carried its own input. This common
+origin does not establish where any provider’s inference request was
+served.</p>
+<p>The endpoints exposed matching DeepSeek V4.1 Flash 1017 model identifiers; we did not independently verify identical weights, precision, or serving configuration behind them. The six profiles crossed approximately 1K, 10K, and 100K input tokens with short- and long-answer targets. Completion-token caps were 120 and 1,200 respectively, and included reasoning. Prompt text came from the public-domain novel <em>Moby-Dick</em>, with fresh request variants to reduce repeated-prompt reuse.</p>
+<p>For each provider and profile, we sent five warm-up requests followed
+by ten measured requests. Sampling temperature was zero. Original
+failures were preserved in the dataset and excluded only from latency
+percentiles.</p>
+<p>The metrics mean:</p>
+<ul>
+<li><strong>TTFT:</strong> time until the first model activity, which
+may be reasoning.</li>
+<li><strong>TTFA:</strong> time until the first visible answer
+content.</li>
+<li><strong>End-to-end latency:</strong> time until the response stream
+finished.</li>
+<li><strong>Effective completion-token rate:</strong> reported
+completion tokens, including reasoning, divided by time from first model
+activity to stream end. Calculated only for successful requests with
+visible answers.</li>
+<li><strong>HTTP reliability:</strong> successful HTTP responses divided
+by planned measured requests.</li>
+<li><strong>Visible-answer completion:</strong> requests that produced
+visible answer content divided by planned measured requests.</li>
+</ul>
+<p>The benchmark measures these provider endpoints and account
+conditions during the test. It is not a model-quality evaluation or a
+service-level guarantee. Observed p95 values in the full report are
+sample percentiles, not SLOs.</p>
+<h2 id="what-developers-should-take-from-this">What developers should
+take from this</h2>
+<p>The same model checkpoint can produce materially different serving
+behavior across endpoints. In this test, Telnyx combined complete HTTP
+request reliability with the highest effective completion-token rate on
+the largest workload. Fireworks and Together showed lower first-answer
+latency in that workload, while provider defaults changed how often a
+successful reasoning stream reached visible answer content within the
+requested token cap. For long-context production systems, benchmark the
+behavior your application actually needs. Track failures independently
+from latency, distinguish reasoning activity from visible answers, and
+keep the output budget large enough for both reasoning and final
+content.</p>
+<p>You can <a href="https://telnyx.com/products/inference">run DeepSeek
+on Telnyx</a> through an OpenAI-compatible API. For teams
+managing access across applications, <a
+href="https://telnyx.com/products/ai-gateway">AI Gateway</a> offers
+separate policy controls; it was not part of this test. The <a
+href="https://github.com/team-telnyx/benchmark/tree/main/inference/2026-11-deepseek-v4-1-flash-1017-providers">full
+benchmark package</a> includes the sanitized request-level dataset,
+profile summaries, run manifest, methodology, and reporting code.</p>
+<h2 id="resources">Resources</h2>
+<ul>
+<li><a
+href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek
+model card</a></li>
+<li><a href="https://deepseek.com/en/news/deepseek-v4-1-flash/">DeepSeek
+announcement</a></li>
+<li><a href="https://telnyx.com/pricing/inference-api">Telnyx Inference
+pricing</a></li>
+<li><a
+href="https://telnyx.com/resources/inference-benchmark-ttft-vs-e2e">TTFT
+versus E2E</a></li>
+<li><a
+href="https://telnyx.com/resources/deepseek-v4-flash-benchmarks">Earlier
+DeepSeek benchmark</a></li>
+<li><a
+href="https://telnyx.com/resources/choose-open-weight-model">Choose
+open-weight models</a></li>
+<li><a
+href="https://telnyx.com/resources/multi-turn-llm-benchmark">Multi-turn
+LLM benchmark</a></li>
+<li><a
+href="https://telnyx.com/resources/inference-cost-optimization">Inference
+cost optimization</a></li>
+<li><a href="https://telnyx.com/solutions">AI solution examples</a></li>
+</ul>
+</body>
+</html>

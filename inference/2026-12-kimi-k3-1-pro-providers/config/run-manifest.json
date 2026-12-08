@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "scheduled_date": "2026-12-03",
+  "generated_at": "2026-12-03T22:41:43.833845+00:00",
+  "actor_origin": "Telnyx Stateful Actor",
+  "featured": {
+    "suite": "kimi_k31_pro",
+    "label": "Kimi K3.1 Pro",
+    "task": "Moby-Dick serving and long-context performance"
+  },
+  "sentinel_suite": "glm_53_flash",
+  "profiles": [
+    "01_1k_in_100_out",
+    "02_1k_in_1k_out",
+    "03_10k_in_100_out",
+    "04_10k_in_1k_out",
+    "05_100k_in_100_out",
+    "06_100k_in_1k_out"
+  ],
+  "resumed_run_id": "weekly-kimi_k31_pro-measured-20261203-214925",
+  "run_ids": [
+    {
+      "measured": "weekly-kimi_k31_pro-measured-20261203-214925"
+    }
+  ],
+  "disclosure": "Run by Telnyx staff; Telnyx Inference was one of the compared endpoints."
+}

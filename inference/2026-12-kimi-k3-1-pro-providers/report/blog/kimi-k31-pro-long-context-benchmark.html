@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Kimi K3.1 Pro benchmark: a complete answer at 89K</title>
+  <meta name="description" content="Long prompts can delay useful answers. Our Kimi K3.1 Pro benchmark shows where Telnyx reached a complete answer sooner, and where it did not.">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; padding: 3rem 1.25rem 6rem; max-width: 820px; background: #fff; color: #171a19; font: 17px/1.72 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: 0; }
+    h1 { font-size: 2.65rem; margin: 0 0 2rem; }
+    h2 { font-size: 1.65rem; margin-top: 3rem; }
+    h3 { font-size: 1.2rem; margin-top: 2.5rem; }
+    p { margin: 1.1rem 0; }
+    a { color: #087f65; text-underline-offset: 0.15em; }
+    img { display: block; width: 100%; height: auto; margin: 2rem 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 1.5rem 0; }
+    th, td { padding: .7rem .45rem; border-bottom: 1px solid #d8ddda; text-align: left; }
+    th:not(:first-child), td:not(:first-child) { text-align: right; }
+    code { background: #eef4f1; padding: .1em .25em; font-size: .92em; }
+    @media (max-width: 580px) { body { font-size: 16px; padding-top: 1.5rem; } h1 { font-size: 2rem; } h2 { font-size: 1.45rem; } table { font-size: .9rem; } }
+  </style>
+</head>
+<body>
+<h1 id="kimi-k3.1-pro-benchmark-a-complete-answer-at-89k">Kimi K3.1 Pro
+benchmark: a complete answer at 89K</h1>
+<p>The first sign of life from a reasoning model is not necessarily an
+answer. If you are building a research assistant, the difference
+matters: a stream can start promptly, spend its output budget thinking,
+and still leave your user waiting for text they can read.</p>
+<p>We wanted to see what happens when <a
+href="https://developers.telnyx.com/docs/inference/models">Kimi K3.1
+Pro</a> has to work through a substantial document and produce a usable
+response. We used <a
+href="https://www.gutenberg.org/ebooks/2701"><em>Moby-Dick</em> source
+text</a> and the same task templates across Telnyx, <a
+href="https://www.baseten.co/library/kimi-k31-pro/">Baseten</a>,
+Fireworks, and Together AI. We measured the start of model activity, the
+first visible answer, and the finished response separately.</p>
+<p>The clearest result came from the largest-input, long-answer task.
+With roughly <strong>89,000 reported input tokens</strong>, Telnyx
+produced a visible answer in <strong>10 of 10</strong> measured requests
+and had a <strong>22.32-second median completed-response time</strong>.
+Fireworks’ median was <strong>90.45 seconds</strong> across eight
+visible answers; Together AI’s was <strong>91.94 seconds</strong> across
+six. That is roughly <strong>4.1 times shorter</strong> on Telnyx for
+answered requests in this profile. It is a measured result for this
+workload, not a claim that one endpoint is always four times faster.</p>
+<figure>
+<img src="images/kimi-k31-pro-89k-completed-response.png"
+alt="Kimi-K3.1-Pro-long-context-completed-response" />
+<figcaption
+aria-hidden="true">Kimi-K3.1-Pro-long-context-completed-response</figcaption>
+</figure>
+<h2 id="kimi-k3.1-pro-benchmark-results">Kimi K3.1 Pro benchmark
+results</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th style="text-align: right;">Visible answers</th>
+<th style="text-align: right;">Median completed response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Telnyx</strong></td>
+<td style="text-align: right;"><strong>10/10</strong></td>
+<td style="text-align: right;"><strong>22.32s</strong></td>
+</tr>
+<tr>
+<td>Baseten</td>
+<td style="text-align: right;">2/10</td>
+<td style="text-align: right;">31.51s</td>
+</tr>
+<tr>
+<td>Fireworks</td>
+<td style="text-align: right;">8/10</td>
+<td style="text-align: right;">90.45s</td>
+</tr>
+<tr>
+<td>Together AI</td>
+<td style="text-align: right;">6/10</td>
+<td style="text-align: right;">91.94s</td>
+</tr>
+</tbody>
+</table>
+<p><em>About 89K reported input tokens, long-answer request, 10 attempts
+per provider. Median latency includes only requests that produced
+visible answer text. Baseten returned eight HTTP 429 responses in this
+cell, so its two-answer median is not a reliable head-to-head latency
+estimate.</em></p>
+<p>This pattern was not limited to one profile. Across the six
+combinations of input length and requested answer length, Telnyx had the
+lowest median completed-response time in <strong>five</strong> among
+requests that reached visible answer text. Baseten was slightly faster
+on the 10K-input short-answer task: <strong>2.06s versus 2.17s</strong>.
+Telnyx also had the highest median effective completion-token rate in
+all six profiles. That rate includes <strong>reasoning tokens</strong>
+and time from first model activity to the end of the stream; it is not a
+measure of visible-text typing speed.</p>
+<h2 id="the-part-before-the-answer">The part before the answer</h2>
+<p>The fastest finished response is not the same as the fastest first
+token. In the ~89K long-answer profile, median time to first model
+activity was <strong>4.84s on Telnyx</strong>, versus <strong>3.89s on
+Fireworks</strong>, <strong>3.63s on Together AI</strong>, and
+<strong>4.49s on Baseten</strong>. Baseten had the lowest median
+first-activity time in all six profiles. For an interface that reacts to
+the first streamed event, that distinction is worth measuring.</p>
+<p>For a person waiting on the answer itself, the next milestone is more
+useful. Median time to first <strong>visible answer</strong> in the ~89K
+long-answer profile was <strong>17.77s on Telnyx</strong>,
+<strong>65.94s on Fireworks</strong>, and <strong>60.72s on Together
+AI</strong>. Baseten recorded <strong>21.22s</strong>, but only two of
+its ten attempts reached visible text. First activity can include
+reasoning; first visible answer cannot. Neither metric alone tells you
+whether the full response arrived.</p>
+<figure>
+<img src="images/kimi-k31-pro-89k-first-visible-answer-labeled.png"
+alt="Kimi-K3.1-Pro-first-visible-answer" />
+<figcaption
+aria-hidden="true">Kimi-K3.1-Pro-first-visible-answer</figcaption>
+</figure>
+<h2 id="what-the-successful-requests-leave-out">What the successful
+requests leave out</h2>
+<p>The request outcomes belong alongside the latency figures. Across all
+six profiles, Telnyx returned HTTP 2xx for <strong>60/60</strong>
+attempts, but only <strong>56</strong> yielded a usable stream and
+<strong>49</strong> reached visible answer text. Four HTTP-200 streams
+ended without a usable result; the saved error was <code>{}</code>, so
+we cannot assign a cause. Seven more usable streams contained no visible
+answer. Fireworks had <strong>60/60 usable streams</strong> and
+<strong>49/60 visible answers</strong>. Baseten had <strong>45/60 usable
+streams</strong> and <strong>35/60 visible answers</strong>, including
+15 HTTP 429 rate-limit responses concentrated in the long-context
+profiles. Together AI had <strong>51/60 usable streams</strong> and
+<strong>40/60 visible answers</strong>; nine HTTP 402 credit-limit
+responses were confined to the 1K short-answer profile.</p>
+<p>That is why we would not use a single pooled latency ranking to
+choose a provider. A fast median calculated only from the requests that
+answered can conceal a rate limit or a reasoning-only response. We have
+not scored the factual quality of the answers here, either. This is a
+serving-performance benchmark, not a claim about which provider produced
+the best interpretation of <em>Moby-Dick</em>.</p>
+<h2 id="how-we-measured">How we measured</h2>
+<p>We ran six conversation-free profiles: approximately 1K, 10K, and 89K
+reported input tokens, each with a short- or long-answer task. The same
+prompt templates and settings went to every endpoint: reasoning effort
+<code>max</code>, temperature <code>1</code>, top-p <code>0.95</code>,
+and output-token caps of <code>1,024</code> or <code>4,096</code>. Those
+caps include reasoning, so a request could finish its budget without a
+visible answer. Each provider had five warm-up requests and ten measured
+requests per profile. We used fresh per-request prompt markers, sent one
+measured request at a time from the same <a
+href="https://telnyx.com/products/stateful-actors">Stateful Actor</a>
+origin, and kept failed attempts in the dataset. The actor was a common
+request origin, not evidence about which data center served
+inference.</p>
+<p><strong>TTFT</strong> marks the first model activity, which may be
+reasoning. <strong>TTFA</strong> marks the first visible answer text.
+<strong>End-to-end latency</strong> runs until the response stream
+finishes. These timings include the request path from the runner to each
+provider’s API. Percentiles describe this small sample, not an uptime or
+latency guarantee. We matched the listed Kimi K3.1 Pro offerings and
+request settings, but did not independently verify identical weights,
+precision, or serving configuration behind the endpoints. Telnyx listed
+the model as <strong>Preview</strong> during testing.</p>
+<h2 id="what-to-take-into-production">What to take into production</h2>
+<p>For this long-document task, Telnyx’s useful advantage was not an
+earlier first streamed event. It was getting to visible text and a
+completed answer sooner, particularly when the model had a lot to read.
+The 10/10 answered result in the ~89K long-answer cell makes that result
+more interesting than a latency number standing alone. The four unusable
+Telnyx streams and seven reasoning-only responses elsewhere also deserve
+engineering attention before treating this as a production reliability
+promise.</p>
+<p>If your application lives or dies by a complete answer from a long
+prompt, benchmark <strong>TTFA, finished-response time, and answer rate
+together</strong> on your own prompts. Explore <a
+href="https://telnyx.com/products/inference">Telnyx Inference</a>, check
+the <a
+href="https://developers.telnyx.com/docs/inference/models">available
+models</a>, and use the <a
+href="https://developers.telnyx.com/docs/inference/getting-started">getting-started
+guide</a> to reproduce the workload that matters to your users. For
+teams managing model access across applications, <a
+href="https://telnyx.com/products/ai-gateway">AI Gateway</a> provides
+separate policy controls; it was not part of this benchmark.</p>
+<p>The <a
+href="https://github.com/team-telnyx/benchmark/tree/main/inference/2026-12-kimi-k3-1-pro-providers">full
+benchmark package</a> includes sanitized request-level measurements,
+profile summaries, the run configuration, charts, and reporting scripts.
+It does not contain prompts or response text.</p>
+<h3 id="resources">Resources</h3>
+<ul>
+<li><a
+href="https://telnyx.com/resources/inference-benchmark-ttft-vs-e2e">TTFT
+versus end-to-end</a></li>
+<li><a
+href="https://telnyx.com/resources/choose-open-weight-model">Choose an
+open-weight model</a></li>
+<li><a
+href="https://telnyx.com/resources/multi-turn-llm-benchmark">Multi-turn
+LLM benchmark</a></li>
+<li><a
+href="https://telnyx.com/resources/glm-5-3-latency-benchmarks-provider">GLM
+5.3 latency benchmark</a></li>
+<li><a
+href="https://telnyx.com/resources/inference-cost-optimization">Inference
+cost optimization</a></li>
+<li><a href="https://telnyx.com/benchmarks">Inference
+benchmarks</a></li>
+<li><a href="https://telnyx.com/solutions">AI solution examples</a></li>
+</ul>
+</body>
+</html>
