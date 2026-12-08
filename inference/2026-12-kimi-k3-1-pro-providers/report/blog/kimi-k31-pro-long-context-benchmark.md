@@ -30,7 +30,7 @@ This pattern was not limited to one profile. Across the six combinations of inpu
 
 ## The part before the answer
 
-The fastest finished response is not the same as the fastest first token. In the ~89K long-answer profile, median time to first model activity was **4.84s on Telnyx**, versus **3.89s on Fireworks**, **3.63s on Together AI**, and **4.49s on Baseten**. Baseten had the lowest median first-activity time in all six profiles. For an interface that reacts to the first streamed event, that distinction is worth measuring.
+The fastest finished response is not the same as the fastest first token. In the ~89K long-answer profile, median time to first model activity was **4.84s on Telnyx**, versus **3.89s on Fireworks**, **3.63s on Together AI**, and **4.49s on Baseten**. Baseten had the lowest median first-activity time in five of six profiles; Together AI led this one. For an interface that reacts to the first streamed event, that distinction is worth measuring.
 
 For a person waiting on the answer itself, the next milestone is more useful. Median time to first **visible answer** in the ~89K long-answer profile was **17.77s on Telnyx**, **65.94s on Fireworks**, and **60.72s on Together AI**. Baseten recorded **21.22s**, but only two of its ten attempts reached visible text. First activity can include reasoning; first visible answer cannot. Neither metric alone tells you whether the full response arrived.
 
